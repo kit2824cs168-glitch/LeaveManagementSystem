@@ -1392,6 +1392,29 @@ const DB = {
 // ===== SESSION =====
 let currentUser = null;
 let currentRole = null; // 'student' or 'admin'
+let currentAdminPortal = null; // 'mentor', 'hod', or 'principal'
+
+// Portal Configuration mapping for stages
+const PORTAL_CONFIG = {
+    mentor: {
+        pendingStatus: 'Pending',
+        approveStatus: 'Mentor Approved',
+        rejectStatus: 'Rejected',
+        portalName: 'Mentor Portal'
+    },
+    hod: {
+        pendingStatus: 'Mentor Approved',
+        approveStatus: 'HOD Approved',
+        rejectStatus: 'Rejected',
+        portalName: 'HOD Portal'
+    },
+    principal: {
+        pendingStatus: 'HOD Approved',
+        approveStatus: 'Approved',
+        rejectStatus: 'Rejected',
+        portalName: 'Principal Portal'
+    }
+};
 
 // ===== VIEW MANAGEMENT =====
 function showView(viewId) {
@@ -1594,8 +1617,7 @@ function handleAdminOtpSubmit(e) {
             pendingAdminEmail = null;
             errorEl.classList.add('hidden');
             document.getElementById('admin-login-form').reset();
-            showView('view-admin');
-            refreshAdminDashboard();
+            showView('view-admin-portal');
             showToast('Admin authentication complete.', 'success');
         })
         .catch(err => {
@@ -1641,6 +1663,7 @@ function resendAdminOtp() {
 function handleLogout() {
     currentUser = null;
     currentRole = null;
+    currentAdminPortal = null;
     pendingAdminEmail = null;
     pendingAdminPassword = null;
     showView('view-landing');
@@ -1648,6 +1671,80 @@ function handleLogout() {
     document.querySelectorAll('form').forEach(f => f.reset());
     document.querySelectorAll('.form-error, .form-success').forEach(el => el.classList.add('hidden'));
     showToast('You have been logged out.', 'success');
+}
+
+function enterAdminPortal(portal) {
+    currentAdminPortal = portal;
+    
+    let roleName = '';
+    let initials = 'A';
+    
+    if (portal === 'mentor') {
+        roleName = 'Mentor';
+        initials = 'M';
+    } else if (portal === 'hod') {
+        roleName = 'Department Head (HOD)';
+        initials = 'H';
+    } else if (portal === 'principal') {
+        roleName = 'Principal';
+        initials = 'P';
+    }
+    
+    // Update sidebar & header headers
+    const adminHeaderRole = document.getElementById('admin-header-role');
+    const adminHeaderName = document.getElementById('admin-header-name');
+    const adminHeaderAvatar = document.getElementById('admin-header-avatar');
+    
+    if (adminHeaderRole) adminHeaderRole.textContent = roleName;
+    if (adminHeaderName) adminHeaderName.textContent = currentUser.name || 'Admin User';
+    if (adminHeaderAvatar) adminHeaderAvatar.textContent = initials;
+    
+    // Update profile widget
+    const dashProfileAvatar = document.getElementById('dash-profile-avatar');
+    const dashProfileName = document.getElementById('dash-profile-name');
+    const dashProfileRole = document.getElementById('dash-profile-role');
+    
+    if (dashProfileAvatar) dashProfileAvatar.textContent = initials;
+    if (dashProfileName) dashProfileName.textContent = currentUser.name || 'Admin User';
+    if (dashProfileRole) dashProfileRole.textContent = roleName;
+    
+    // Update page subheadings
+    const manageSubtitle = document.querySelector('#page-manage-leaves .page-subtitle');
+    if (manageSubtitle) {
+        if (portal === 'mentor') {
+            manageSubtitle.textContent = 'Review and manage student leave requests';
+        } else if (portal === 'hod') {
+            manageSubtitle.textContent = 'Review mentor-approved leave requests';
+        } else if (portal === 'principal') {
+            manageSubtitle.textContent = 'Final approval and institutional leave management';
+        }
+    }
+    
+    // Show dashboard view
+    showView('view-admin');
+    refreshAdminDashboard();
+    
+    // Force active state on sidebar item for Dashboard
+    const sidebarNav = document.querySelector('.sidebar-admin .sidebar-nav');
+    if (sidebarNav) {
+        sidebarNav.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        const dashItem = sidebarNav.querySelector('[data-page="admin-dashboard"]');
+        if (dashItem) dashItem.classList.add('active');
+    }
+    
+    // Render dashboard views
+    const pageActive = document.querySelector('#view-admin .page.active');
+    if (pageActive) pageActive.classList.remove('active');
+    const dashPage = document.getElementById('page-admin-dashboard');
+    if (dashPage) dashPage.classList.add('active');
+    
+    showToast('Entered ' + roleName + ' Portal.', 'success');
+}
+
+function exitAdminPortal() {
+    currentAdminPortal = null;
+    showView('view-admin-portal');
+    showToast('Returned to Admin Portal selection.', 'info');
 }
 
 // ===== STUDENT FUNCTIONS =====
@@ -1682,7 +1779,7 @@ function refreshStudentDashboard() {
     const leaves = DB.getStudentLeaves(currentUser.id);
 
     const total = leaves.length;
-    const pending = leaves.filter(l => l.status === 'Pending').length;
+    const pending = leaves.filter(l => ['Pending', 'Mentor Approved', 'HOD Approved'].includes(l.status)).length;
     const approved = leaves.filter(l => l.status === 'Approved').length;
     const rejected = leaves.filter(l => l.status === 'Rejected').length;
 
@@ -1736,7 +1833,7 @@ function refreshLeaveHistory() {
                 <td>${statusBadge(l.status)}</td>
                 <td>${formatDate(l.appliedDate)}</td>
                 <td>
-                    ${l.status === 'Pending' ? `<button class="btn-action btn-cancel" onclick="cancelLeave(${l.leaveId})">Cancel</button>` : '—'}
+                    ${['Pending', 'Mentor Approved', 'HOD Approved'].includes(l.status) ? `<button class="btn-action btn-cancel" onclick="cancelLeave(${l.leaveId})">Cancel</button>` : '—'}
                 </td>
             </tr>
         `).join('');
@@ -1756,7 +1853,7 @@ function refreshStudentProfile() {
     const leaves = DB.getStudentLeaves(currentUser.id);
     const total = Math.max(leaves.length, 1);
     const approved = leaves.filter(l => l.status === 'Approved').length;
-    const pending = leaves.filter(l => l.status === 'Pending').length;
+    const pending = leaves.filter(l => ['Pending', 'Mentor Approved', 'HOD Approved'].includes(l.status)).length;
     const rejected = leaves.filter(l => l.status === 'Rejected').length;
     const cancelled = leaves.filter(l => l.status === 'Cancelled').length;
 
@@ -1824,17 +1921,25 @@ function refreshAdminDashboard() {
     if (!currentUser) return;
     
     // 1. Setup Admin profile headers and fields
-    const adminInitials = currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'A';
+    let initials = 'A';
+    let roleName = 'Administrator';
+    if (currentAdminPortal === 'mentor') {
+        roleName = 'Mentor'; initials = 'M';
+    } else if (currentAdminPortal === 'hod') {
+        roleName = 'Department Head (HOD)'; initials = 'H';
+    } else if (currentAdminPortal === 'principal') {
+        roleName = 'Principal'; initials = 'P';
+    }
+    
     const adminName = currentUser.name || 'Admin User';
-    const adminRole = currentUser.role || 'Administrator';
     
     // Top headers
     const adminHeaderAvatar = document.getElementById('admin-header-avatar');
     const adminHeaderName = document.getElementById('admin-header-name');
     const adminHeaderRole = document.getElementById('admin-header-role');
-    if (adminHeaderAvatar) adminHeaderAvatar.textContent = adminInitials;
+    if (adminHeaderAvatar) adminHeaderAvatar.textContent = initials;
     if (adminHeaderName) adminHeaderName.textContent = adminName;
-    if (adminHeaderRole) adminHeaderRole.textContent = adminRole;
+    if (adminHeaderRole) adminHeaderRole.textContent = roleName;
     
     // Profile widget
     const dashProfileAvatar = document.getElementById('dash-profile-avatar');
@@ -1845,9 +1950,9 @@ function refreshAdminDashboard() {
     const dashProfileEmail = document.getElementById('dash-profile-email');
     const dashProfilePhone = document.getElementById('dash-profile-phone');
     
-    if (dashProfileAvatar) dashProfileAvatar.textContent = adminInitials;
+    if (dashProfileAvatar) dashProfileAvatar.textContent = initials;
     if (dashProfileName) dashProfileName.textContent = adminName;
-    if (dashProfileRole) dashProfileRole.textContent = adminRole;
+    if (dashProfileRole) dashProfileRole.textContent = roleName;
     if (dashProfileDept) dashProfileDept.textContent = currentUser.department || 'Computer Science';
     if (dashProfileEmpid) dashProfileEmpid.textContent = currentUser.employeeId || 'ADMIN001';
     if (dashProfileEmail) dashProfileEmail.textContent = currentUser.email || 'admin@lms.com';
@@ -1855,10 +1960,26 @@ function refreshAdminDashboard() {
     
     // 2. Fetch data
     const leaves = DB.getLeaves();
-    const total = leaves.length;
-    const pending = leaves.filter(l => l.status === 'Pending').length;
-    const approved = leaves.filter(l => l.status === 'Approved').length;
-    const rejected = leaves.filter(l => l.status === 'Rejected').length;
+    
+    let pending = 0;
+    let approved = 0;
+    let rejected = leaves.filter(l => l.status === 'Rejected').length;
+    
+    if (currentAdminPortal === 'mentor') {
+        pending = leaves.filter(l => l.status === 'Pending').length;
+        approved = leaves.filter(l => ['Mentor Approved', 'HOD Approved', 'Approved'].includes(l.status)).length;
+    } else if (currentAdminPortal === 'hod') {
+        pending = leaves.filter(l => l.status === 'Mentor Approved').length;
+        approved = leaves.filter(l => ['HOD Approved', 'Approved'].includes(l.status)).length;
+    } else if (currentAdminPortal === 'principal') {
+        pending = leaves.filter(l => l.status === 'HOD Approved').length;
+        approved = leaves.filter(l => l.status === 'Approved').length;
+    } else {
+        pending = leaves.filter(l => l.status === 'Pending').length;
+        approved = leaves.filter(l => l.status === 'Approved').length;
+    }
+    
+    const total = pending + approved + rejected;
     
     // Animate mini statistics numbers
     animateNumber('stat-total-leaves', total);
@@ -1891,6 +2012,17 @@ function renderLeavesChart() {
     const monthlyApproved = Array(12).fill(0);
     const monthlyPending = Array(12).fill(0);
     
+    const isApproved = (status) => {
+        if (currentAdminPortal === 'mentor') return ['Mentor Approved', 'HOD Approved', 'Approved'].includes(status);
+        if (currentAdminPortal === 'hod') return ['HOD Approved', 'Approved'].includes(status);
+        return status === 'Approved';
+    };
+    const isPending = (status) => {
+        if (currentAdminPortal === 'mentor') return status === 'Pending';
+        if (currentAdminPortal === 'hod') return status === 'Mentor Approved';
+        return status === 'HOD Approved';
+    };
+    
     leaves.forEach(l => {
         const dateVal = l.fromDate || l.appliedDate;
         if (dateVal) {
@@ -1898,8 +2030,8 @@ function renderLeavesChart() {
             if (d.getFullYear() === year) {
                 const m = d.getMonth();
                 monthlyTotal[m]++;
-                if (l.status === 'Approved') monthlyApproved[m]++;
-                else if (l.status === 'Pending') monthlyPending[m]++;
+                if (isApproved(l.status)) monthlyApproved[m]++;
+                else if (isPending(l.status)) monthlyPending[m]++;
             }
         }
     });
@@ -2074,6 +2206,17 @@ function generateDashboardCalendar() {
     
     const today = new Date();
     
+    const isApproved = (status) => {
+        if (currentAdminPortal === 'mentor') return ['Mentor Approved', 'HOD Approved', 'Approved'].includes(status);
+        if (currentAdminPortal === 'hod') return ['HOD Approved', 'Approved'].includes(status);
+        return status === 'Approved';
+    };
+    const isPending = (status) => {
+        if (currentAdminPortal === 'mentor') return status === 'Pending';
+        if (currentAdminPortal === 'hod') return status === 'Mentor Approved';
+        return status === 'HOD Approved';
+    };
+    
     for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = dashCalendarYear + '-' + String(dashCalendarMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
         const activeLeaves = leaves.filter(l => {
@@ -2088,8 +2231,8 @@ function generateDashboardCalendar() {
         
         let dots = '';
         if (activeLeaves.length > 0) {
-            const hasPending = activeLeaves.some(l => l.status === 'Pending');
-            const hasApproved = activeLeaves.some(l => l.status === 'Approved');
+            const hasPending = activeLeaves.some(l => isPending(l.status));
+            const hasApproved = activeLeaves.some(l => isApproved(l.status));
             const hasRejected = activeLeaves.some(l => l.status === 'Rejected');
             
             let status = 'approved';
@@ -2186,6 +2329,15 @@ function renderDashboardRecentLeaves() {
     
     let leaves = DB.getLeaves();
     
+    // Filter leaves for the specific portal context
+    if (currentAdminPortal === 'mentor') {
+        leaves = leaves.filter(l => ['Pending', 'Mentor Approved', 'HOD Approved', 'Approved', 'Rejected', 'Cancelled'].includes(l.status));
+    } else if (currentAdminPortal === 'hod') {
+        leaves = leaves.filter(l => ['Mentor Approved', 'HOD Approved', 'Approved', 'Rejected', 'Cancelled'].includes(l.status));
+    } else if (currentAdminPortal === 'principal') {
+        leaves = leaves.filter(l => ['HOD Approved', 'Approved', 'Rejected', 'Cancelled'].includes(l.status));
+    }
+    
     if (dashboardSearchFilters.name) {
         leaves = leaves.filter(l => {
             const student = DB.getStudentById(l.studentId);
@@ -2194,7 +2346,21 @@ function renderDashboardRecentLeaves() {
     }
     
     if (dashboardSearchFilters.status) {
-        leaves = leaves.filter(l => l.status === dashboardSearchFilters.status);
+        // Map status parameter to backend status
+        const config = PORTAL_CONFIG[currentAdminPortal || 'mentor'];
+        if (dashboardSearchFilters.status === 'Pending') {
+            leaves = leaves.filter(l => l.status === config.pendingStatus);
+        } else if (dashboardSearchFilters.status === 'Approved') {
+            if (currentAdminPortal === 'mentor') {
+                leaves = leaves.filter(l => ['Mentor Approved', 'HOD Approved', 'Approved'].includes(l.status));
+            } else if (currentAdminPortal === 'hod') {
+                leaves = leaves.filter(l => ['HOD Approved', 'Approved'].includes(l.status));
+            } else if (currentAdminPortal === 'principal') {
+                leaves = leaves.filter(l => l.status === 'Approved');
+            }
+        } else {
+            leaves = leaves.filter(l => l.status === dashboardSearchFilters.status);
+        }
     }
     
     if (dashboardSearchFilters.dateFrom) {
@@ -2307,6 +2473,16 @@ function filterAdminLeaves() {
     const statusFilter = document.getElementById('filter-status').value;
 
     let leaves = DB.getLeaves();
+    const config = PORTAL_CONFIG[currentAdminPortal || 'mentor'];
+
+    // Filter leaves based on portal context first
+    if (currentAdminPortal === 'mentor') {
+        leaves = leaves.filter(l => ['Pending', 'Mentor Approved', 'HOD Approved', 'Approved', 'Rejected', 'Cancelled'].includes(l.status));
+    } else if (currentAdminPortal === 'hod') {
+        leaves = leaves.filter(l => ['Mentor Approved', 'HOD Approved', 'Approved', 'Rejected', 'Cancelled'].includes(l.status));
+    } else if (currentAdminPortal === 'principal') {
+        leaves = leaves.filter(l => ['HOD Approved', 'Approved', 'Rejected', 'Cancelled'].includes(l.status));
+    }
 
     // Enrich with student data
     leaves = leaves.map(l => {
@@ -2325,7 +2501,19 @@ function filterAdminLeaves() {
         leaves = leaves.filter(l => l.student && l.student.department === deptFilter);
     }
     if (statusFilter) {
-        leaves = leaves.filter(l => l.status === statusFilter);
+        if (statusFilter === 'Pending') {
+            leaves = leaves.filter(l => l.status === config.pendingStatus);
+        } else if (statusFilter === 'Approved') {
+            if (currentAdminPortal === 'mentor') {
+                leaves = leaves.filter(l => ['Mentor Approved', 'HOD Approved', 'Approved'].includes(l.status));
+            } else if (currentAdminPortal === 'hod') {
+                leaves = leaves.filter(l => ['HOD Approved', 'Approved'].includes(l.status));
+            } else if (currentAdminPortal === 'principal') {
+                leaves = leaves.filter(l => l.status === 'Approved');
+            }
+        } else {
+            leaves = leaves.filter(l => l.status === statusFilter);
+        }
     }
 
     const sorted = [...leaves].sort((a, b) => b.leaveId - a.leaveId);
@@ -2349,10 +2537,10 @@ function filterAdminLeaves() {
                 <td>${truncateText(l.reason, 25)}</td>
                 <td>${statusBadge(l.status)}</td>
                 <td>
-                    ${l.status === 'Pending' ? `
+                    ${l.status === config.pendingStatus ? `
                         <div class="action-buttons">
-                            <button class="btn-action btn-approve" onclick="adminAction(${l.leaveId}, 'Approved')">Approve</button>
-                            <button class="btn-action btn-reject" onclick="adminAction(${l.leaveId}, 'Rejected')">Reject</button>
+                            <button class="btn-action btn-approve" onclick="adminAction(${l.leaveId}, '${config.approveStatus}')">Approve</button>
+                            <button class="btn-action btn-reject" onclick="adminAction(${l.leaveId}, '${config.rejectStatus}')">Reject</button>
                         </div>
                     ` : '—'}
                 </td>
@@ -2369,7 +2557,16 @@ function adminAction(leaveId, status) {
     
     // Log the activity
     if (student) {
-        const action = status === 'Approved' ? 'approved' : 'rejected';
+        let action = 'processed';
+        if (status === 'Rejected') {
+            action = 'rejected';
+        } else if (status === 'Mentor Approved') {
+            action = 'mentor approved';
+        } else if (status === 'HOD Approved') {
+            action = 'hod approved';
+        } else if (status === 'Approved') {
+            action = 'approved';
+        }
         const details = `Leave request from ${formatDate(leave.fromDate)} to ${formatDate(leave.toDate)} was ${status.toLowerCase()}`;
         logActivity(action, student.name, details);
         
@@ -2400,7 +2597,7 @@ function truncateText(text, maxLen) {
 }
 
 function statusBadge(status) {
-    const cls = status.toLowerCase();
+    const cls = status.toLowerCase().replace(/\s+/g, '-');
     return `<span class="status-badge status-${cls}"><span class="status-dot"></span>${status}</span>`;
 }
 
@@ -2505,7 +2702,12 @@ function generateCalendar() {
         
         let statusClass = '';
         if (leaveOnDate) {
-            statusClass = 'calendar-day-' + leaveOnDate.status.toLowerCase();
+            let statusName = leaveOnDate.status;
+            if (['Mentor Approved', 'HOD Approved'].includes(statusName)) {
+                statusClass = 'calendar-day-pending';
+            } else {
+                statusClass = 'calendar-day-' + statusName.toLowerCase();
+            }
         }
         
         html += '<div class="calendar-day ' + statusClass + '" title="' + dateStr + '">' + day + '</div>';
@@ -2674,7 +2876,7 @@ function exportReport(reportType, format) {
 function generateSummaryReport(leaves) {
     const total = leaves.length;
     const approved = leaves.filter(l => l.status === 'Approved').length;
-    const pending = leaves.filter(l => l.status === 'Pending').length;
+    const pending = leaves.filter(l => ['Pending', 'Mentor Approved', 'HOD Approved'].includes(l.status)).length;
     const rejected = leaves.filter(l => l.status === 'Rejected').length;
     
     return `
@@ -2751,7 +2953,7 @@ function refreshReportsPage() {
     const leaves = DB.getStudentLeaves(currentUser.id);
     const total = leaves.reduce((sum, l) => sum + l.totalDays, 0);
     const approved = leaves.filter(l => l.status === 'Approved').reduce((sum, l) => sum + l.totalDays, 0);
-    const pending = leaves.filter(l => l.status === 'Pending').reduce((sum, l) => sum + l.totalDays, 0);
+    const pending = leaves.filter(l => ['Pending', 'Mentor Approved', 'HOD Approved'].includes(l.status)).reduce((sum, l) => sum + l.totalDays, 0);
     const rejected = leaves.filter(l => l.status === 'Rejected').reduce((sum, l) => sum + l.totalDays, 0);
     
     document.getElementById('report-total-days').textContent = total;

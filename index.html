@@ -838,10 +838,73 @@
             </main>
         </div>
 
+        <!-- ========== ADMIN PORTAL SELECTION ========== -->
+        <div id="view-admin-portal" class="view">
+            <div class="auth-page">
+                <div class="auth-bg auth-bg-admin">
+                    <div class="auth-orb-1"></div>
+                    <div class="auth-orb-2"></div>
+                </div>
+                <button class="auth-back" onclick="handleLogout()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Logout
+                </button>
+                <div class="portal-selection-wrapper">
+                    <div class="portal-selection-header">
+                        <h1>Admin Portal</h1>
+                        <p class="portal-selection-subtitle">Select a portal to continue</p>
+                    </div>
+                    <div class="portal-cards-grid">
+                        <!-- Mentor Card -->
+                        <div class="portal-glass-card" onclick="enterAdminPortal('mentor')">
+                            <div class="portal-card-glow"></div>
+                            <div class="portal-card-icon mentor-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                            </div>
+                            <h3>Mentor Portal</h3>
+                            <p>Review and manage student leave requests</p>
+                            <button class="btn portal-enter-btn">
+                                <span>Enter Portal</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </button>
+                        </div>
+                        
+                        <!-- HOD Card -->
+                        <div class="portal-glass-card" onclick="enterAdminPortal('hod')">
+                            <div class="portal-card-glow"></div>
+                            <div class="portal-card-icon hod-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            </div>
+                            <h3>HOD Portal</h3>
+                            <p>Review mentor-approved leave requests</p>
+                            <button class="btn portal-enter-btn">
+                                <span>Enter Portal</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </button>
+                        </div>
+                        
+                        <!-- Principal Card -->
+                        <div class="portal-glass-card" onclick="enterAdminPortal('principal')">
+                            <div class="portal-card-glow"></div>
+                            <div class="portal-card-icon principal-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                            </div>
+                            <h3>Principal Portal</h3>
+                            <p>Final approval and institutional leave management</p>
+                            <button class="btn portal-enter-btn">
+                                <span>Enter Portal</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- ========== ADMIN DASHBOARD LAYOUT ========== -->
         <div id="view-admin" class="view">
             <aside class="sidebar sidebar-admin" id="admin-sidebar">
-                <div class="sidebar-header">
+                <div class="sidebar-header" onclick="exitAdminPortal()" style="cursor: pointer;" title="Switch Portal">
                     <div class="sidebar-logo">
                         <div class="logo-icon-sm logo-icon-admin">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
