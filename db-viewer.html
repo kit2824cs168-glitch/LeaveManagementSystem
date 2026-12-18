@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MongoDB Viewer — Leave Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --surface2:  #1e2530;
+      --border:    #30363d;
+      --accent:    #00d084;
+      --accent2:   #6e40c9;
+      --accent3:   #f78166;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+      --warning:   #d29922;
+      --success:   #3fb950;
+      --danger:    #f85149;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #0d1117 0%, #161b22 60%, #1a1f2e 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 0 20px rgba(0,208,132,0.3);
+    }
+
+    .logo h1 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .logo span {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+    .status-badge.connected {
+      background: rgba(63,185,80,0.12);
+      border: 1px solid rgba(63,185,80,0.3);
+      color: var(--success);
+    }
+    .status-badge.disconnected {
+      background: rgba(248,81,73,0.12);
+      border: 1px solid rgba(248,81,73,0.3);
+      color: var(--danger);
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:0.5; transform:scale(0.8); }
+    }
+
+    /* ── Layout ── */
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      height: calc(100vh - 64px);
+    }
+
+    /* ── Sidebar ── */
+    aside {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 0;
+    }
+
+    .sidebar-section {
+      padding: 0 16px 12px;
+    }
+
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      padding: 0 8px 8px;
+    }
+
+    .db-info-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .db-info-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .db-info-row:last-child { margin-bottom: 0; }
+    .db-info-row .key { color: var(--muted); }
+    .db-info-row .val {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      font-size: 11px;
+    }
+
+    .collection-list { list-style: none; }
+    .collection-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s;
+      margin-bottom: 2px;
+    }
+    .collection-item:hover {
+      background: rgba(255,255,255,0.05);
+    }
+    .collection-item.active {
+      background: rgba(0,208,132,0.1);
+      border: 1px solid rgba(0,208,132,0.2);
+    }
+    .col-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .col-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .col-count {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+    }
+    .collection-item.active .col-count {
+      background: rgba(0,208,132,0.15);
+      border-color: rgba(0,208,132,0.3);
+      color: var(--accent);
+    }
+
+    /* ── Main Panel ── */
+    main {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .main-toolbar {
+      padding: 20px 28px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .collection-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .collection-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      min-width: 240px;
+      transition: border-color 0.2s;
+    }
+    .search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,208,132,0.1);
+    }
+    .search-box input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      width: 100%;
+    }
+    .search-box input::placeholder { color: var(--muted); }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+    }
+    .btn-primary:hover { background: #00b872; transform: translateY(-1px); }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { background: var(--surface2); }
+
+    /* ── Stats Bar ── */
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      transition: border-color 0.2s;
+    }
+    .stat-card:hover { border-color: var(--accent); }
+    .stat-icon {
+      font-size: 22px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface2);
+      border-radius: 8px;
+    }
+    .stat-val { font-size: 22px; font-weight: 700; }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ── Table Area ── */
+    .table-area {
+      padding: 20px 28px;
+      flex: 1;
+    }
+
+    .view-toggle {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+    }
+    .view-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .view-btn.active {
+      background: var(--accent);
+      color: #000;
+      font-weight: 600;
+    }
+
+    /* ── Data Table ── */
+    .data-table-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 16px;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .data-table thead {
+      background: var(--surface2);
+    }
+    .data-table th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s;
+    }
+    .data-table th:hover { color: var(--text); }
+    .data-table td {
+      padding: 11px 16px;
+      border-bottom: 1px solid rgba(48,54,61,0.5);
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tbody tr { transition: background 0.12s; }
+    .data-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+    .cell-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--accent2);
+    }
+    .cell-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-approved  { background: rgba(63,185,80,0.15);  color: var(--success); border: 1px solid rgba(63,185,80,0.3); }
+    .badge-rejected  { background: rgba(248,81,73,0.12);  color: var(--danger);  border: 1px solid rgba(248,81,73,0.3); }
+    .badge-pending   { background: rgba(210,153,34,0.15); color: var(--warning); border: 1px solid rgba(210,153,34,0.3); }
+    .badge-cancelled { background: rgba(139,148,158,0.15);color: var(--muted);   border: 1px solid rgba(139,148,158,0.3); }
+
+    /* ── JSON View ── */
+    .json-view {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .json-item {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .json-item:last-child { border-bottom: none; }
+    .json-item:hover { background: var(--surface2); }
+    .json-item pre {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.6;
+    }
+    .json-key   { color: #79c0ff; }
+    .json-str   { color: #a5d6ff; }
+    .json-num   { color: #ffa657; }
+    .json-bool  { color: #ff7b72; }
+
+    /* ── Empty / Loading ── */
+    .empty-state, .loading-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px;
+      color: var(--muted);
+      gap: 12px;
+    }
+    .empty-state .icon, .loading-state .icon { font-size: 48px; }
+    .empty-state p { font-size: 14px; }
+
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--surface2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Pagination ── */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .page-btns { display: flex; gap: 4px; }
+    .page-btn {
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: none;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+    .page-btn:hover:not(:disabled) { background: var(--surface2); }
+    .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .page-btn.current { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+
+    /* ── Welcome Panel ── */
+    .welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 20px;
+      color: var(--muted);
+      text-align: center;
+      padding: 40px;
+    }
+    .welcome .big-icon {
+      font-size: 72px;
+      filter: drop-shadow(0 0 30px rgba(0,208,132,0.4));
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-10px); }
+    }
+    .welcome h2 {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .welcome p { font-size: 14px; max-width: 380px; line-height: 1.6; }
+
+    /* ── Animations ── */
+    .fade-in {
+      animation: fadeIn 0.25s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🍃</div>
+    <div>
+      <h1>MongoDB Viewer</h1>
+      <span>Leave Management System</span>
+    </div>
+  </div>
+  <div id="statusBadge" class="status-badge disconnected">
+    <div class="status-dot"></div>
+    <span id="statusText">Connecting…</span>
+  </div>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Database</div>
+      <div class="db-info-card">
+        <div class="db-info-row">
+          <span class="key">Name</span>
+          <span class="val" id="dbName">—</span>
+        </div>
+        <div class="db-info-row">
+          <span class="key">Host</span>
+          <span class="val">localhost:27017</span>
+        </div>
+        <div class="db-info-row">
+          <span class="key">Collections</span>
+          <span class="val" id="colCount">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Collections</div>
+      <ul class="collection-list" id="collectionList">
+        <li style="padding:12px 8px;color:var(--muted);font-size:13px">Loading…</li>
+      </ul>
+    </div>
+
+    <div class="sidebar-section" style="margin-top:16px">
+      <button class="btn btn-ghost" style="width:100%" onclick="refreshAll()">↻ Refresh</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="mainPanel">
+    <div class="welcome" id="welcomePanel">
+      <div class="big-icon">🍃</div>
+      <h2>MongoDB Connected</h2>
+      <p>Select a collection from the sidebar to browse documents, search records, and explore your database.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+// ─── State ────────────────────────────────────────────────────────────────────
+let state = {
+  collections: {},
+  activeCol:   null,
+  allDocs:     [],
+  filteredDocs:[],
+  view:        'table',
+  page:        1,
+  pageSize:    20,
+  search:      '',
+};
+
+// ─── Collection config ────────────────────────────────────────────────────────
+const COL_CONFIG = {
+  students: { icon:'👨‍🎓', color:'#6e40c9', label:'Students',
+    tableKeys:['id','studentId','name','email','department','createdAt'] },
+  admins:   { icon:'🛡️', color:'#00d084', label:'Admins',
+    tableKeys:['id','name','email','role','department'] },
+  leaves:   { icon:'📋', color:'#f78166', label:'Leaves',
+    tableKeys:['leaveId','studentId','fromDate','toDate','totalDays','status','appliedDate'] },
+};
+
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+async function boot() {
+  await loadStatus();
+}
+
+async function loadStatus() {
+  try {
+    const res  = await fetch('/api/db/status');
+    const data = await res.json();
+    const badge = document.getElementById('statusBadge');
+    const txt   = document.getElementById('statusText');
+
+    if (data.connected) {
+      badge.className = 'status-badge connected';
+      txt.textContent = '● Connected';
+      document.getElementById('dbName').textContent  = data.database;
+      document.getElementById('colCount').textContent = Object.keys(data.collections).length;
+      state.collections = data.collections;
+      renderSidebar(data.collections);
+    } else {
+      badge.className = 'status-badge disconnected';
+      txt.textContent = '✕ Disconnected';
+    }
+  } catch (e) {
+    console.error(e);
+    document.getElementById('statusBadge').className = 'status-badge disconnected';
+    document.getElementById('statusText').textContent = '✕ Error';
+  }
+}
+
+function renderSidebar(collections) {
+  const list = document.getElementById('collectionList');
+  list.innerHTML = '';
+  for (const [name, count] of Object.entries(collections)) {
+    const cfg = COL_CONFIG[name] || { icon:'📄', color:'#8b949e', label:name };
+    const li = document.createElement('li');
+    li.className = 'collection-item' + (state.activeCol === name ? ' active' : '');
+    li.id = 'col-' + name;
+    li.innerHTML = `
+      <div class="col-name">
+        <div class="col-icon" style="background:${cfg.color}22;color:${cfg.color}">${cfg.icon}</div>
+        <span>${cfg.label || name}</span>
+      </div>
+      <span class="col-count" id="count-${name}">${count}</span>
+    `;
+    li.addEventListener('click', () => openCollection(name));
+    list.appendChild(li);
+  }
+}
+
+// ─── Open Collection ──────────────────────────────────────────────────────────
+async function openCollection(name) {
+  state.activeCol = name;
+  state.page      = 1;
+  state.search    = '';
+
+  // sidebar highlight
+  document.querySelectorAll('.collection-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('col-' + name)?.classList.add('active');
+
+  // show loading
+  document.getElementById('mainPanel').innerHTML = `
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading <strong>${name}</strong>…</p>
+    </div>`;
+
+  try {
+    const res  = await fetch('/api/db/collection/' + name);
+    state.allDocs      = await res.json();
+    state.filteredDocs = [...state.allDocs];
+    renderMain();
+  } catch (e) {
+    document.getElementById('mainPanel').innerHTML =
+      `<div class="empty-state"><div class="icon">⚠️</div><p>Failed to load: ${e.message}</p></div>`;
+  }
+}
+
+// ─── Render Main ─────────────────────────────────────────────────────────────
+function renderMain() {
+  const cfg   = COL_CONFIG[state.activeCol] || { icon:'📄', label: state.activeCol, color:'#8b949e' };
+  const total = state.filteredDocs.length;
+  const pages = Math.max(1, Math.ceil(total / state.pageSize));
+  const start = (state.page - 1) * state.pageSize;
+  const slice = state.filteredDocs.slice(start, start + state.pageSize);
+
+  document.getElementById('mainPanel').innerHTML = `
+    <!-- Toolbar -->
+    <div class="main-toolbar">
+      <div class="toolbar-left">
+        <div>
+          <div class="collection-title">${cfg.icon} ${cfg.label || state.activeCol}</div>
+          <div class="collection-subtitle">${total.toLocaleString()} document${total !== 1 ? 's' : ''}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="search-box">
+          <span style="color:var(--muted)">🔍</span>
+          <input type="text" id="searchInput" placeholder="Search documents…" value="${state.search}" oninput="onSearch(this.value)" />
+        </div>
+        <div class="view-toggle">
+          <button class="view-btn ${state.view==='table'?'active':''}" onclick="setView('table')">⊞ Table</button>
+          <button class="view-btn ${state.view==='json'?'active':''}" onclick="setView('json')">{ } JSON</button>
+        </div>
+        <button class="btn btn-ghost" onclick="openCollection('${state.activeCol}')">↻</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar" id="statsBar"></div>
+
+    <!-- Table / JSON area -->
+    <div class="table-area fade-in" id="dataArea"></div>
+  `;
+
+  renderStats();
+  renderData(slice, total, pages);
+}
+
+function renderStats() {
+  const bar = document.getElementById('statsBar');
+  const name = state.activeCol;
+  const docs = state.allDocs;
+  let cards = '';
+
+  cards += `<div class="stat-card">
+    <div class="stat-icon">📦</div>
+    <div><div class="stat-val">${docs.length}</div><div class="stat-label">Total Documents</div></div>
+  </div>`;
+
+  if (name === 'students') {
+    const depts = [...new Set(docs.map(d=>d.department).filter(Boolean))].length;
+    cards += `<div class="stat-card">
+      <div class="stat-icon">🏛️</div>
+      <div><div class="stat-val">${depts}</div><div class="stat-label">Departments</div></div>
+    </div>`;
+  }
+  if (name === 'leaves') {
+    const pending  = docs.filter(d=>d.status==='Pending').length;
+    const approved = docs.filter(d=>d.status==='Approved').length;
+    const rejected = docs.filter(d=>d.status==='Rejected').length;
+    cards += `<div class="stat-card">
+      <div class="stat-icon">⏳</div>
+      <div><div class="stat-val" style="color:var(--warning)">${pending}</div><div class="stat-label">Pending</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div><div class="stat-val" style="color:var(--success)">${approved}</div><div class="stat-label">Approved</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">❌</div>
+      <div><div class="stat-val" style="color:var(--danger)">${rejected}</div><div class="stat-label">Rejected</div></div>
+    </div>`;
+  }
+
+  bar.innerHTML = cards;
+}
+
+function renderData(slice, total, pages) {
+  const area = document.getElementById('dataArea');
+  if (state.filteredDocs.length === 0) {
+    area.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><p>No documents match your search.</p></div>`;
+    return;
+  }
+
+  if (state.view === 'json') {
+    renderJSON(area, slice, total, pages);
+  } else {
+    renderTable(area, slice, total, pages);
+  }
+}
+
+function renderTable(area, slice, total, pages) {
+  const cfg  = COL_CONFIG[state.activeCol];
+  const keys = cfg?.tableKeys || (slice[0] ? Object.keys(slice[0]).filter(k=>k!=='_id'&&k!=='password') : []);
+
+  let thead = '<tr>' + keys.map(k => `<th>${k}</th>`).join('') + '</tr>';
+  let tbody = slice.map(doc => {
+    const cells = keys.map(k => {
+      const v = doc[k];
+      if (k === 'status') return `<td>${statusBadge(v)}</td>`;
+      if (k === '_id')    return `<td class="cell-id">${v}</td>`;
+      if (typeof v === 'number') return `<td class="cell-mono">${v}</td>`;
+      if (k === 'studentId') return `<td><code style="font-family:var(--font-mono);font-size:12px;color:var(--accent)">${v??''}</code></td>`;
+      return `<td title="${v??''}">${v??''}</td>`;
+    }).join('');
+    return `<tr>${cells}</tr>`;
+  }).join('');
+
+  area.innerHTML = `
+    <div class="data-table-wrapper">
+      <table class="data-table">
+        <thead>${thead}</thead>
+        <tbody>${tbody}</tbody>
+      </table>
+      ${paginationHtml(total, pages)}
+    </div>`;
+}
+
+function renderJSON(area, slice, total, pages) {
+  const items = slice.map(doc => {
+    return `<div class="json-item"><pre>${syntaxHL(JSON.stringify(doc, null, 2))}</pre></div>`;
+  }).join('');
+  area.innerHTML = `<div class="json-view">${items}${paginationHtml(total, pages)}</div>`;
+}
+
+function paginationHtml(total, pages) {
+  if (pages <= 1) return '';
+  const start = (state.page-1)*state.pageSize + 1;
+  const end   = Math.min(state.page*state.pageSize, total);
+  let btns = '';
+  for (let p = 1; p <= pages; p++) {
+    if (p===1 || p===pages || (p>=state.page-2 && p<=state.page+2)) {
+      btns += `<button class="page-btn ${p===state.page?'current':''}" onclick="goPage(${p})">${p}</button>`;
+    } else if (p===state.page-3 || p===state.page+3) {
+      btns += `<span style="color:var(--muted);padding:0 4px">…</span>`;
+    }
+  }
+  return `<div class="pagination">
+    <span>Showing ${start}–${end} of ${total}</span>
+    <div class="page-btns">
+      <button class="page-btn" onclick="goPage(${state.page-1})" ${state.page===1?'disabled':''}>‹</button>
+      ${btns}
+      <button class="page-btn" onclick="goPage(${state.page+1})" ${state.page===pages?'disabled':''}>›</button>
+    </div>
+  </div>`;
+}
+
+function statusBadge(v) {
+  const map = {
+    'Approved':'badge-approved','Rejected':'badge-rejected',
+    'Pending':'badge-pending','Cancelled':'badge-cancelled'
+  };
+  return `<span class="badge ${map[v]||''}">${v||''}</span>`;
+}
+
+function syntaxHL(json) {
+  return json
+    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, m => {
+      let cls = 'json-num';
+      if (/^"/.test(m)) { cls = /:$/.test(m) ? 'json-key' : 'json-str'; }
+      else if (/true|false/.test(m)) cls = 'json-bool';
+      return `<span class="${cls}">${m}</span>`;
+    });
+}
+
+// ─── Interactions ─────────────────────────────────────────────────────────────
+function onSearch(val) {
+  state.search = val.toLowerCase();
+  state.page   = 1;
+  if (!state.search) {
+    state.filteredDocs = [...state.allDocs];
+  } else {
+    state.filteredDocs = state.allDocs.filter(doc =>
+      JSON.stringify(doc).toLowerCase().includes(state.search)
+    );
+  }
+  const total = state.filteredDocs.length;
+  const pages = Math.max(1, Math.ceil(total / state.pageSize));
+  const slice = state.filteredDocs.slice(0, state.pageSize);
+  renderData(slice, total, pages);
+  document.querySelector('.collection-subtitle').textContent =
+    `${total.toLocaleString()} document${total!==1?'s':''}`;
+}
+
+function setView(v) {
+  state.view = v;
+  state.page = 1;
+  const total = state.filteredDocs.length;
+  const pages = Math.max(1, Math.ceil(total / state.pageSize));
+  const slice = state.filteredDocs.slice(0, state.pageSize);
+  renderData(slice, total, pages);
+  document.querySelectorAll('.view-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.includes(v==='table'?'Table':'JSON'));
+  });
+}
+
+function goPage(p) {
+  const pages = Math.max(1, Math.ceil(state.filteredDocs.length / state.pageSize));
+  state.page = Math.max(1, Math.min(p, pages));
+  const start = (state.page-1)*state.pageSize;
+  const slice = state.filteredDocs.slice(start, start+state.pageSize);
+  renderData(slice, state.filteredDocs.length, pages);
+}
+
+async function refreshAll() {
+  await loadStatus();
+  if (state.activeCol) openCollection(state.activeCol);
+}
+
+// ─── Start ────────────────────────────────────────────────────────────────────
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+﻿node_modules/
+backend/target/
+mongodb-data/
+.vscode/
+desktop.ini

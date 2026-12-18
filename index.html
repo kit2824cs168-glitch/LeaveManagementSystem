@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Leave Management System - Manage student leave requests efficiently with a modern, intuitive interface.">
+    <title>Leave Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Typography: Playfair Display (display/headings) + DM Sans (body) -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Global Animated Background -->
+    <div class="lp-bg">
+        <canvas id="lms-bg-canvas"></canvas>
+    </div>
+
+    <div id="app">
+        <!-- ========== LANDING PAGE ========== -->
+        <div id="view-landing" class="view active">
+
+            <!-- ===== NAVBAR ===== -->
+            <nav class="lp-nav">
+                <div class="lp-nav-inner">
+                    <div class="lp-logo">
+                        <div class="lp-logo-badge">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="4" x2="9" y2="9"/><line x1="15" y1="4" x2="15" y2="9"/></svg>
+                        </div>
+                        <span class="lp-logo-text">LMS</span>
+                    </div>
+                    <div class="lp-nav-btns">
+                        <button class="theme-toggle" id="theme-toggle-landing" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        </button>
+                        <button class="lp-btn-ghost" onclick="showView('view-login')">Student Login</button>
+                        <button class="lp-btn-solid" onclick="showView('view-admin-login')">Admin Login</button>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- ===== HERO SECTION ===== -->
+            <section class="lp-hero">
+                <div class="lp-hero-left">
+                    <div class="lp-badge">
+                        <span class="lp-badge-dot"></span>
+                        Smart Leave Management Platform
+                    </div>
+                    <h1 class="lp-heading">
+                        Leave Management<br>
+                        <span class="lp-gradient-text">System</span>
+                    </h1>
+                    <p class="lp-subtext">A modern, streamlined platform for managing student leave requests. Apply, track, and manage leaves with ease — all in one place.</p>
+                    <div class="lp-hero-btns">
+                        <button class="lp-btn-primary" onclick="showView('view-login')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                            Student Portal
+                        </button>
+                        <button class="lp-btn-outline" onclick="showView('view-admin-login')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                            Admin Portal
+                        </button>
+                    </div>
+                </div>
+                <div class="lp-hero-right">
+                    <!-- 3D Dashboard Illustration -->
+                    <div class="lp-dashboard-wrap">
+                        <div class="lp-dashboard-glow"></div>
+                        <div class="lp-dashboard-card">
+                            <!-- Laptop Screen -->
+                            <div class="lp-laptop">
+                                <div class="lp-screen">
+                                    <div class="lp-screen-topbar">
+                                        <div class="lp-screen-dot red"></div>
+                                        <div class="lp-screen-dot yellow"></div>
+                                        <div class="lp-screen-dot green"></div>
+                                        <span style="font-size:10px;color:#888;margin-left:8px">Leave Management System</span>
+                                    </div>
+                                    <div class="lp-screen-body">
+                                        <div class="lp-screen-sidebar">
+                                            <div class="lp-ss-item active-item"></div>
+                                            <div class="lp-ss-item"></div>
+                                            <div class="lp-ss-item"></div>
+                                            <div class="lp-ss-item"></div>
+                                        </div>
+                                        <div class="lp-screen-main">
+                                            <div class="lp-sm-row">
+                                                <div class="lp-sm-stat blue-stat">
+                                                    <div class="lp-sm-stat-num">24</div>
+                                                    <div class="lp-sm-stat-lbl">Pending</div>
+                                                </div>
+                                                <div class="lp-sm-stat green-stat">
+                                                    <div class="lp-sm-stat-num">158</div>
+                                                    <div class="lp-sm-stat-lbl">Approved</div>
+                                                </div>
+                                                <div class="lp-sm-stat purple-stat">
+                                                    <div class="lp-sm-stat-num">350</div>
+                                                    <div class="lp-sm-stat-lbl">Students</div>
+                                                </div>
+                                            </div>
+
+                                            <div class="lp-sm-rows">
+                                                <div class="lp-sm-row-item"></div>
+                                                <div class="lp-sm-row-item short"></div>
+                                                <div class="lp-sm-row-item"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="lp-laptop-base"></div>
+                                <div class="lp-laptop-foot"></div>
+                            </div>
+                            <!-- Floating notification card -->
+                            <div class="lp-float-card lp-float-card-1">
+                                <div class="lp-float-icon green-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+                                </div>
+                                <div>
+                                    <div class="lp-float-title">Leave Approved</div>
+                                    <div class="lp-float-sub">2 minutes ago</div>
+                                </div>
+                            </div>
+                            <!-- Floating mini card -->
+                            <div class="lp-float-card lp-float-card-2">
+                                <div class="lp-float-icon blue-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+                                </div>
+                                <div>
+                                    <div class="lp-float-title">New Request</div>
+                                    <div class="lp-float-sub">5 pending review</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== STATS SECTION ===== -->
+            <section class="lp-stats">
+                <div class="lp-stats-inner">
+                    <div class="lp-stat-item">
+                        <div class="lp-stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        </div>
+                        <div class="lp-stat-info">
+                            <span class="lp-stat-num" data-count="1200">0</span>
+                            <span class="lp-stat-lbl">Leaves Processed</span>
+                        </div>
+                    </div>
+                    <div class="lp-stat-divider"></div>
+                    <div class="lp-stat-item">
+                        <div class="lp-stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                        </div>
+                        <div class="lp-stat-info">
+                            <span class="lp-stat-num" data-count="350">0</span>
+                            <span class="lp-stat-lbl">Active Students</span>
+                        </div>
+                    </div>
+                    <div class="lp-stat-divider"></div>
+                    <div class="lp-stat-item">
+                        <div class="lp-stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        </div>
+                        <div class="lp-stat-info">
+                            <span class="lp-stat-num" data-count="98">0</span><span class="lp-stat-pct">%</span>
+                            <span class="lp-stat-lbl">Satisfaction Rate</span>
+                        </div>
+                    </div>
+                    <div class="lp-stat-divider"></div>
+                    <div class="lp-stat-item">
+                        <div class="lp-stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </div>
+                        <div class="lp-stat-info">
+                            <span class="lp-stat-num lp-stat-fixed">24/7</span>
+                            <span class="lp-stat-lbl">Support</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== FEATURES SECTION ===== -->
+            <section class="lp-features">
+                <div class="lp-features-inner">
+                    <div class="lp-section-header">
+                        <h2 class="lp-section-title">Key Features</h2>
+                    </div>
+                    <div class="lp-features-grid">
+                        <div class="lp-feat-card" style="--delay:0s">
+                            <div class="lp-feat-icon lp-fi-blue">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                            </div>
+                            <h3>Easy Leave Apply</h3>
+                            <p>Apply for leave in simple steps with our intuitive form and date picker</p>
+                        </div>
+                        <div class="lp-feat-card" style="--delay:0.08s">
+                            <div class="lp-feat-icon lp-fi-purple">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            </div>
+                            <h3>Fast Approval</h3>
+                            <p>Admins can approve or reject instantly with one-click action buttons</p>
+                        </div>
+                        <div class="lp-feat-card" style="--delay:0.16s">
+                            <div class="lp-feat-icon lp-fi-cyan">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+                            </div>
+                            <h3>Real-time Tracking</h3>
+                            <p>Track your leave status in real-time — anytime, anywhere</p>
+                        </div>
+                        <div class="lp-feat-card" style="--delay:0.24s">
+                            <div class="lp-feat-icon lp-fi-green">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            </div>
+                            <h3>Email Alerts</h3>
+                            <p>Get instant email notifications on every status update automatically</p>
+                        </div>
+                        <div class="lp-feat-card" style="--delay:0.32s">
+                            <div class="lp-feat-icon lp-fi-amber">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            </div>
+                            <h3>Calendar View</h3>
+                            <p>View your leaves in an intuitive calendar format for easy planning</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+        </div>
+
+        <!-- ========== STUDENT LOGIN ========== -->
+        <div id="view-login" class="view">
+            <div class="auth-page">
+                <div class="auth-bg"></div>
+                <button class="auth-back" onclick="showView('view-landing')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Back
+                </button>
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <div class="auth-logo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                        <h2>Student Login</h2>
+                        <p>Enter your credentials to access your dashboard</p>
+                    </div>
+                    <form id="login-form" onsubmit="handleStudentLogin(event)">
+                        <div class="form-group">
+                            <label for="login-regno">Register Number</label>
+                            <div class="input-wrapper">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 8h10"/><path d="M7 12h6"/></svg>
+                                <input type="text" id="login-regno" placeholder="Enter Register Number" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <div class="input-wrapper">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                                <input type="password" id="login-password" placeholder="Enter your password" required>
+                            </div>
+                        </div>
+                        <div id="login-error" class="form-error hidden"></div>
+                        <button type="submit" class="btn btn-submit">
+                            <span>Sign In</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </button>
+                    </form>
+                    <div class="auth-footer">
+                        <p>Don't have an account? <a href="#" onclick="showView('view-register'); return false;">Register here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== STUDENT REGISTER ========== -->
+        <div id="view-register" class="view">
+            <div class="auth-page">
+                <div class="auth-bg"></div>
+                <button class="auth-back" onclick="showView('view-login')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Back to Login
+                </button>
+                <div class="auth-card auth-card-wide">
+                    <div class="auth-header">
+                        <div class="auth-logo auth-logo-green">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                        </div>
+                        <h2>Student Registration</h2>
+                        <p>Create your account to start managing leaves</p>
+                    </div>
+                    <form id="register-form" onsubmit="handleStudentRegister(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="reg-name">Full Name</label>
+                                <div class="input-wrapper">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                    <input type="text" id="reg-name" placeholder="John Doe" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="reg-email">Email Address</label>
+                                <div class="input-wrapper">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                                    <input type="email" id="reg-email" placeholder="you@college.edu" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="reg-department">Department</label>
+                                <div class="input-wrapper">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+                                    <select id="reg-department" required>
+                                        <option value="">Select Department</option>
+                                        <option value="Computer Science">Computer Science</option>
+                                        <option value="Electronics">Electronics</option>
+                                        <option value="Mechanical">Mechanical</option>
+                                        <option value="Civil">Civil</option>
+                                        <option value="Electrical">Electrical</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="reg-student-id">Student ID</label>
+                                <div class="input-wrapper">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                                    <input type="text" id="reg-student-id" placeholder="CS2024001" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="reg-password">Password</label>
+                                <div class="input-wrapper">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                                    <input type="password" id="reg-password" placeholder="Min 6 characters" required minlength="6">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="reg-confirm">Confirm Password</label>
+                                <div class="input-wrapper">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                    <input type="password" id="reg-confirm" placeholder="Repeat password" required minlength="6">
+                                </div>
+                            </div>
+                        </div>
+                        <div id="register-error" class="form-error hidden"></div>
+                        <button type="submit" class="btn btn-submit btn-submit-green">
+                            <span>Create Account</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== ADMIN LOGIN ========== -->
+        <div id="view-admin-login" class="view">
+            <div class="auth-page">
+                <div class="auth-bg auth-bg-admin"></div>
+                <button class="auth-back" onclick="showView('view-landing')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Back
+                </button>
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <div class="auth-logo auth-logo-amber">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        </div>
+                        <h2>Admin Login</h2>
+                        <p>Authorized personnel only</p>
+                    </div>
+                    <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+                        <div class="form-group">
+                            <label for="admin-email">Admin Email</label>
+                            <div class="input-wrapper">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                                <input type="email" id="admin-email" placeholder="Enter admin email" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-password">Password</label>
+                            <div class="input-wrapper">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                                <input type="password" id="admin-password" placeholder="Enter admin password" required>
+                            </div>
+                        </div>
+                        <div id="admin-login-error" class="form-error hidden"></div>
+                        <button type="submit" class="btn btn-submit btn-submit-amber">
+                            <span>Login</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== STUDENT DASHBOARD LAYOUT ========== -->
+        <div id="view-student" class="view">
+            <aside class="sidebar" id="student-sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-logo">
+                        <div class="logo-icon-sm">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 9h16"/><path d="M9 4v16"/></svg>
+                        </div>
+                        <span>LMS</span>
+                    </div>
+                    <button class="sidebar-toggle" onclick="toggleSidebar('student-sidebar')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                </div>
+                <div class="sidebar-user">
+                    <div class="user-avatar" id="student-avatar">J</div>
+                    <div class="user-info">
+                        <span class="user-name" id="student-name">John Doe</span>
+                        <span class="user-role">Student</span>
+                    </div>
+                </div>
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-item active" data-page="student-dashboard" onclick="showStudentPage('student-dashboard', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="apply-leave" onclick="showStudentPage('apply-leave', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>Apply Leave</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="leave-history" onclick="showStudentPage('leave-history', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Leave History</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="calendar-view" onclick="showStudentPage('calendar-view', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>Calendar</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="notifications" onclick="showStudentPage('notifications', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span>Notifications</span>
+                        <span class="notification-badge" id="student-notif-badge"></span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="reports" onclick="showStudentPage('reports', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20m10-15H2"/><rect x="3" y="5" width="18" height="4"/><rect x="3" y="11" width="18" height="4"/></svg>
+                        <span>Reports</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="student-profile" onclick="showStudentPage('student-profile', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span>Profile</span>
+                    </a>
+                </nav>
+                <div class="sidebar-bottom">
+                    <a href="#" class="nav-item nav-item-logout" onclick="handleLogout()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </aside>
+            <main class="main-content">
+                <!-- Global Header -->
+                <header class="dashboard-header">
+                    <div class="header-left">
+                        <button class="sidebar-toggle-btn" onclick="toggleSidebar('student-sidebar')" aria-label="Toggle Sidebar">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                        </button>
+                        <div class="header-logo-mobile">
+                            <span class="logo-text">LMS</span>
+                        </div>
+                        <div class="search-bar-wrapper">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="student-global-search" placeholder="Search leaves..." oninput="handleStudentGlobalSearch()">
+                            <kbd>Ctrl + K</kbd>
+                        </div>
+                    </div>
+                    <div class="header-right">
+                        <button class="theme-toggle" id="theme-toggle-student" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        </button>
+                        <div class="notif-bell-wrapper" onclick="showStudentPage('notifications', document.querySelector('[data-page=notifications]'))">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                            <span class="bell-badge" id="student-header-notif-badge">0</span>
+                        </div>
+                        <div class="header-profile" onclick="showStudentPage('student-profile', document.querySelector('[data-page=student-profile]'))">
+                            <div class="header-avatar" id="student-header-avatar">S</div>
+                            <div class="header-profile-info">
+                                <span class="header-username" id="student-header-name">Student User</span>
+                                <span class="header-userrole">Student</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+                <!-- Student Dashboard Page -->
+                <div id="page-student-dashboard" class="page active">
+                    <div class="page-header">
+                        <div>
+                            <h1>Dashboard</h1>
+                            <p class="page-subtitle">Welcome back, <span id="dash-student-name">John</span>!</p>
+                        </div>
+                        <button class="btn btn-primary-sm" onclick="showStudentPage('apply-leave', document.querySelector('[data-page=apply-leave]'))">+ Apply Leave</button>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card stat-card-total">
+                            <div class="stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-number" id="stat-total">0</span>
+                                <span class="stat-label">Total Leaves</span>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card-pending">
+                            <div class="stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-number" id="stat-pending">0</span>
+                                <span class="stat-label">Pending</span>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card-approved">
+                            <div class="stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-number" id="stat-approved">0</span>
+                                <span class="stat-label">Approved</span>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card-rejected">
+                            <div class="stat-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-number" id="stat-rejected">0</span>
+                                <span class="stat-label">Rejected</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="recent-section">
+                        <h2>Recent Leave Requests</h2>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Days</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th>Applied</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-leaves-body">
+                                </tbody>
+                            </table>
+                            <div id="no-recent-leaves" class="empty-state hidden">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <p>No leave requests yet</p>
+                                <button class="btn btn-primary-sm" onclick="showStudentPage('apply-leave', document.querySelector('[data-page=apply-leave]'))">Apply for Leave</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Apply Leave Page -->
+                <div id="page-apply-leave" class="page">
+                    <div class="page-header">
+                        <div>
+                            <h1>Apply for Leave</h1>
+                            <p class="page-subtitle">Fill out the form to submit a leave request</p>
+                        </div>
+                    </div>
+                    <div class="form-card">
+                        <form id="apply-leave-form" onsubmit="handleApplyLeave(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="leave-from">From Date</label>
+                                    <div class="input-wrapper">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                        <input type="date" id="leave-from" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="leave-to">To Date</label>
+                                    <div class="input-wrapper">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                        <input type="date" id="leave-to" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="leave-reason">Reason for Leave</label>
+                                <textarea id="leave-reason" rows="4" placeholder="Please provide a detailed reason for your leave request..." required></textarea>
+                            </div>
+                            <div id="apply-leave-error" class="form-error hidden"></div>
+                            <div id="apply-leave-success" class="form-success hidden"></div>
+                            <button type="submit" class="btn btn-submit">
+                                <span>Submit Request</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Leave History Page -->
+                <div id="page-leave-history" class="page">
+                    <div class="page-header">
+                        <div>
+                            <h1>Leave History</h1>
+                            <p class="page-subtitle">View all your leave requests</p>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>From</th>
+                                    <th>To</th>
+                                    <th>Days</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Applied</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-leaves-body">
+                            </tbody>
+                        </table>
+                        <div id="no-history-leaves" class="empty-state hidden">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <p>No leave history found</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Profile Page -->
+                <div id="page-student-profile" class="page">
+                    <div class="page-header">
+                        <div>
+                            <h1>My Profile</h1>
+                            <p class="page-subtitle">View and manage your profile information</p>
+                        </div>
+                    </div>
+                    <div class="profile-grid">
+                        <div class="profile-card">
+                            <div class="profile-avatar-lg" id="profile-avatar-lg">J</div>
+                            <h2 id="profile-name">John Doe</h2>
+                            <p class="profile-role">Student</p>
+                            <div class="profile-details">
+                                <div class="profile-detail">
+                                    <span class="detail-label">Email</span>
+                                    <span class="detail-value" id="profile-email">john@college.edu</span>
+                                </div>
+                                <div class="profile-detail">
+                                    <span class="detail-label">Student ID</span>
+                                    <span class="detail-value" id="profile-student-id">CS2024001</span>
+                                </div>
+                                <div class="profile-detail">
+                                    <span class="detail-label">Department</span>
+                                    <span class="detail-value" id="profile-department">Computer Science</span>
+                                </div>
+                                <div class="profile-detail">
+                                    <span class="detail-label">Joined</span>
+                                    <span class="detail-value" id="profile-joined">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="profile-stats-card">
+                            <h3>Leave Summary</h3>
+                            <div class="profile-stat-bars">
+                                <div class="profile-stat-bar">
+                                    <div class="bar-info"><span>Approved</span><span id="profile-approved">0</span></div>
+                                    <div class="bar-track"><div class="bar-fill bar-fill-green" id="bar-approved" style="width:0%"></div></div>
+                                </div>
+                                <div class="profile-stat-bar">
+                                    <div class="bar-info"><span>Pending</span><span id="profile-pending">0</span></div>
+                                    <div class="bar-track"><div class="bar-fill bar-fill-yellow" id="bar-pending" style="width:0%"></div></div>
+                                </div>
+                                <div class="profile-stat-bar">
+                                    <div class="bar-info"><span>Rejected</span><span id="profile-rejected">0</span></div>
+                                    <div class="bar-track"><div class="bar-fill bar-fill-red" id="bar-rejected" style="width:0%"></div></div>
+                                </div>
+                                <div class="profile-stat-bar">
+                                    <div class="bar-info"><span>Cancelled</span><span id="profile-cancelled">0</span></div>
+                                    <div class="bar-track"><div class="bar-fill bar-fill-gray" id="bar-cancelled" style="width:0%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calendar View Page -->
+                <div id="page-calendar-view" class="page">
+                    <div class="page-header">
+                        <h1>Leave Calendar</h1>
+                        <p class="page-subtitle">View your leaves in calendar format</p>
+                    </div>
+                    <div class="calendar-container">
+                        <div class="calendar-header">
+                            <button onclick="previousMonth()" class="calendar-nav">&lt;</button>
+                            <h2 id="calendar-month">January 2025</h2>
+                            <button onclick="nextMonth()" class="calendar-nav">&gt;</button>
+                        </div>
+                        <div id="calendar-grid" class="calendar-grid"></div>
+                        <div class="calendar-legend">
+                            <div class="legend-item"><span class="legend-dot approved"></span> Approved</div>
+                            <div class="legend-item"><span class="legend-dot pending"></span> Pending</div>
+                            <div class="legend-item"><span class="legend-dot rejected"></span> Rejected</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications Page -->
+                <div id="page-notifications" class="page">
+                    <div class="page-header">
+                        <h1>Notifications</h1>
+                        <p class="page-subtitle">Your leave approval updates and alerts</p>
+                    </div>
+                    <div class="notifications-container">
+                        <div class="notif-filters">
+                            <button class="notif-filter active" data-filter="all">All</button>
+                            <button class="notif-filter" data-filter="approval">Approvals</button>
+                            <button class="notif-filter" data-filter="rejection">Rejections</button>
+                            <button class="notif-filter" data-filter="system">System</button>
+                        </div>
+                        <div id="notifications-list" class="notifications-list"></div>
+                        <div id="no-notifications" class="empty-state hidden">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                            <p>No notifications yet</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Page -->
+                <div id="page-reports" class="page">
+                    <div class="page-header">
+                        <h1>Reports</h1>
+                        <p class="page-subtitle">Download leave reports and statistics</p>
+                    </div>
+                    <div class="reports-container">
+                        <div class="reports-grid">
+                            <div class="report-card">
+                                <div class="report-icon approved">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                </div>
+                                <h3>Leave Summary</h3>
+                                <p>Your complete leave record</p>
+                                <button class="btn btn-sm btn-primary" onclick="exportReport('summary', 'pdf')">PDF</button>
+                                <button class="btn btn-sm btn-outline" onclick="exportReport('summary', 'excel')">Excel</button>
+                            </div>
+                            <div class="report-card">
+                                <div class="report-icon pending">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20m-7-7h14"/></svg>
+                                </div>
+                                <h3>Monthly Analytics</h3>
+                                <p>Monthly leave breakdown</p>
+                                <button class="btn btn-sm btn-primary" onclick="exportReport('monthly', 'pdf')">PDF</button>
+                                <button class="btn btn-sm btn-outline" onclick="exportReport('monthly', 'excel')">Excel</button>
+                            </div>
+                            <div class="report-card">
+                                <div class="report-icon rejected">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                </div>
+                                <h3>Detailed Report</h3>
+                                <p>All leave applications with details</p>
+                                <button class="btn btn-sm btn-primary" onclick="exportReport('detailed', 'pdf')">PDF</button>
+                                <button class="btn btn-sm btn-outline" onclick="exportReport('detailed', 'excel')">Excel</button>
+                            </div>
+                        </div>
+                        <div class="statistics-section">
+                            <h3>Leave Statistics</h3>
+                            <div class="stats-detailed">
+                                <div class="stat-detail-item">
+                                    <span class="stat-detail-label">Total Days Applied</span>
+                                    <span class="stat-detail-value" id="report-total-days">0</span>
+                                </div>
+                                <div class="stat-detail-item">
+                                    <span class="stat-detail-label">Days Approved</span>
+                                    <span class="stat-detail-value approved" id="report-approved-days">0</span>
+                                </div>
+                                <div class="stat-detail-item">
+                                    <span class="stat-detail-label">Days Pending</span>
+                                    <span class="stat-detail-value pending" id="report-pending-days">0</span>
+                                </div>
+                                <div class="stat-detail-item">
+                                    <span class="stat-detail-label">Days Rejected</span>
+                                    <span class="stat-detail-value rejected" id="report-rejected-days">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- ========== ADMIN PORTAL SELECTION ========== -->
+        <div id="view-admin-portal" class="view">
+            <div class="auth-page">
+                <div class="auth-bg auth-bg-admin">
+                    <div class="auth-orb-1"></div>
+                    <div class="auth-orb-2"></div>
+                </div>
+                <button class="auth-back" onclick="handleLogout()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Logout
+                </button>
+                <div class="portal-selection-wrapper">
+                    <div class="portal-selection-header">
+                        <h1>Admin Portal</h1>
+                        <p class="portal-selection-subtitle">Select a portal to continue</p>
+                    </div>
+                    <div class="portal-cards-grid">
+                        <!-- Mentor Card -->
+                        <div class="portal-glass-card" onclick="enterAdminPortal('mentor')">
+                            <div class="portal-card-glow"></div>
+                            <div class="portal-card-icon mentor-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                            </div>
+                            <h3>Mentor Portal</h3>
+                            <p>Review and manage student leave requests</p>
+                            <button class="btn portal-enter-btn">
+                                <span>Enter Portal</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </button>
+                        </div>
+                        
+                        <!-- HOD Card -->
+                        <div class="portal-glass-card" onclick="enterAdminPortal('hod')">
+                            <div class="portal-card-glow"></div>
+                            <div class="portal-card-icon hod-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            </div>
+                            <h3>HOD Portal</h3>
+                            <p>Review mentor-approved leave requests</p>
+                            <button class="btn portal-enter-btn">
+                                <span>Enter Portal</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </button>
+                        </div>
+                        
+                        <!-- Principal Card -->
+                        <div class="portal-glass-card" onclick="enterAdminPortal('principal')">
+                            <div class="portal-card-glow"></div>
+                            <div class="portal-card-icon principal-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                            </div>
+                            <h3>Principal Portal</h3>
+                            <p>Final approval and institutional leave management</p>
+                            <button class="btn portal-enter-btn">
+                                <span>Enter Portal</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== ADMIN DASHBOARD LAYOUT ========== -->
+        <div id="view-admin" class="view">
+            <aside class="sidebar sidebar-admin" id="admin-sidebar">
+                <div class="sidebar-header" onclick="exitAdminPortal()" style="cursor: pointer;" title="Switch Portal">
+                    <div class="sidebar-logo">
+                        <div class="logo-icon-sm logo-icon-admin">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        </div>
+                        <span>LMS Admin</span>
+                    </div>
+                    <button class="sidebar-toggle" onclick="toggleSidebar('admin-sidebar')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                </div>
+                <div class="sidebar-user">
+                    <div class="user-avatar user-avatar-admin">A</div>
+                    <div class="user-info">
+                        <span class="user-name">Administrator</span>
+                        <span class="user-role">Admin</span>
+                    </div>
+                </div>
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-item active" data-page="admin-dashboard" onclick="showAdminPage('admin-dashboard', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="manage-leaves" onclick="showAdminPage('manage-leaves', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span>Manage Leaves</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="activity-logs" onclick="showAdminPage('activity-logs', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        <span>Activity Logs</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="analytics" onclick="showAdminPage('analytics', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5v14"/><polyline points="19 12 23 16 19 20"/><polyline points="5 12 1 16 5 20"/></svg>
+                        <span>Analytics</span>
+                    </a>
+                </nav>
+                <div class="sidebar-bottom">
+                    <a href="#" class="nav-item nav-item-logout" onclick="handleLogout()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </aside>
+            <main class="main-content">
+                <!-- Global Header -->
+                <header class="dashboard-header">
+                    <div class="header-left">
+                        <button class="sidebar-toggle-btn" onclick="toggleSidebar('admin-sidebar')" aria-label="Toggle Sidebar">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                        </button>
+                        <div class="header-logo-mobile">
+                            <span class="logo-text">LMS</span>
+                        </div>
+                        <div class="search-bar-wrapper">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="global-search" placeholder="Search students, leaves..." oninput="handleGlobalSearch()">
+                            <kbd>Ctrl + K</kbd>
+                        </div>
+                    </div>
+                    <div class="header-right">
+                        <button class="theme-toggle" id="theme-toggle-dashboard" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        </button>
+                        <div class="notif-bell-wrapper" onclick="showAdminPage('activity-logs')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                            <span class="bell-badge" id="admin-header-notif-badge">0</span>
+                        </div>
+                        <div class="header-profile" onclick="showAdminPage('analytics')">
+                            <div class="header-avatar" id="admin-header-avatar">A</div>
+                            <div class="header-profile-info">
+                                <span class="header-username" id="admin-header-name">Admin User</span>
+                                <span class="header-userrole" id="admin-header-role">Administrator</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Admin Dashboard Page -->
+                <div id="page-admin-dashboard" class="page active">
+                    <div class="dashboard-grid">
+                        <!-- Col 1 & 2: Leave Statistics, Admin Activity Logs, FAQ -->
+                        <div class="grid-col span-2">
+                            <!-- Leave Statistics Card -->
+                            <div class="dashboard-card glass-card statistics-widget">
+                                <div class="card-header">
+                                    <h3>Leave Statistics</h3>
+                                </div>
+                                <div class="stats-mini-grid">
+                                    <div class="stat-mini-card total">
+                                        <span class="stat-num" id="stat-total-leaves">0</span>
+                                        <span class="stat-lbl">Total Leaves</span>
+                                        <span class="stat-trend green">+12% from last month</span>
+                                    </div>
+                                    <div class="stat-mini-card approved">
+                                        <span class="stat-num" id="stat-approved-leaves">0</span>
+                                        <span class="stat-lbl">Approved</span>
+                                        <span class="stat-trend green">+8% from last month</span>
+                                    </div>
+                                    <div class="stat-mini-card pending">
+                                        <span class="stat-num" id="stat-pending-leaves">0</span>
+                                        <span class="stat-lbl">Pending</span>
+                                        <span class="stat-trend yellow">+5% from last month</span>
+                                    </div>
+                                    <div class="stat-mini-card rejected">
+                                        <span class="stat-num" id="stat-rejected-leaves">0</span>
+                                        <span class="stat-lbl">Rejected</span>
+                                        <span class="stat-trend red">+3% from last month</span>
+                                    </div>
+                                </div>
+                                <div class="chart-container-line">
+                                    <div class="chart-header">
+                                        <h4>Monthly Overview</h4>
+                                        <select id="chart-year-filter">
+                                            <option value="2026">This Year</option>
+                                        </select>
+                                    </div>
+                                    <canvas id="monthlyLeavesCanvas"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Admin Activity Logs Card -->
+                            <div class="dashboard-card glass-card logs-widget">
+                                <div class="card-header">
+                                    <h3>Admin Activity Logs</h3>
+                                    <a href="#" class="view-all-link" onclick="showAdminPage('activity-logs')">View All</a>
+                                </div>
+                                <div id="dashboard-activity-logs" class="logs-list-mini">
+                                    <!-- Loaded dynamically -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Col 3: Notifications & Search Filter -->
+                        <div class="grid-col span-1">
+                            <!-- Notifications Card -->
+                            <div class="dashboard-card glass-card notif-widget">
+                                <div class="card-header">
+                                    <h3>Notifications</h3>
+                                    <a href="#" class="view-all-link" onclick="showAdminPage('activity-logs')">View All</a>
+                                </div>
+                                <div id="dashboard-notifications-list" class="notif-list-mini">
+                                    <!-- Loaded dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- Search & Filter Card -->
+                            <div class="dashboard-card glass-card search-widget">
+                                <div class="card-header">
+                                    <h3>Search & Filter</h3>
+                                </div>
+                                <div class="filter-form-mini">
+                                    <div class="filter-group-mini">
+                                        <label>Search Student</label>
+                                        <div class="input-wrapper-mini">
+                                            <input type="text" id="filter-search-name" placeholder="Enter name or email..." oninput="applyDashboardFilters()">
+                                        </div>
+                                    </div>
+                                    <div class="filter-row-mini">
+                                        <div class="filter-group-mini">
+                                            <label>Filter by Status</label>
+                                            <select id="filter-status-select" onchange="applyDashboardFilters()">
+                                                <option value="">All Status</option>
+                                                <option value="Pending">Pending</option>
+                                                <option value="Approved">Approved</option>
+                                                <option value="Rejected">Rejected</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="filter-row-mini">
+                                        <div class="filter-group-mini">
+                                            <label>From Date</label>
+                                            <input type="date" id="filter-date-from" onchange="applyDashboardFilters()">
+                                        </div>
+                                        <div class="filter-group-mini">
+                                            <label>To Date</label>
+                                            <input type="date" id="filter-date-to" onchange="applyDashboardFilters()">
+                                        </div>
+                                    </div>
+                                    <div class="filter-buttons-mini">
+                                        <button class="btn-reset-mini" onclick="resetDashboardFilters()">Reset</button>
+                                        <button class="btn-apply-mini" onclick="applyDashboardFilters()">Apply Filter</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Col 4: Calendar View & Download Reports -->
+                        <div class="grid-col span-1">
+                            <!-- Calendar View Card -->
+                            <div class="dashboard-card glass-card calendar-widget">
+                                <div class="card-header">
+                                    <h3>Calendar View</h3>
+                                    <span class="calendar-month-year" id="dash-calendar-month">May 2026</span>
+                                    <div class="calendar-nav-btns">
+                                        <button onclick="prevDashCalendar()">&lt;</button>
+                                        <button onclick="nextDashCalendar()">&gt;</button>
+                                    </div>
+                                </div>
+                                <div class="calendar-grid-mini" id="dash-calendar-grid">
+                                    <!-- Loaded dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- Download Reports Card -->
+                            <div class="dashboard-card glass-card reports-widget">
+                                <div class="card-header">
+                                    <h3>Download Reports</h3>
+                                </div>
+                                <div class="reports-form-mini">
+                                    <div class="filter-group-mini">
+                                        <label>Choose Report Type</label>
+                                        <select id="report-type-select">
+                                            <option value="summary">Leave Summary</option>
+                                            <option value="monthly">Monthly Analytics</option>
+                                            <option value="detailed">Detailed Report</option>
+                                        </select>
+                                    </div>
+                                    <div class="format-selection-mini">
+                                        <label>Choose Format</label>
+                                        <div class="format-buttons">
+                                            <button class="format-btn pdf active" onclick="setReportFormat('pdf', this)">
+                                                <span class="format-icon pdf">PDF</span>
+                                            </button>
+                                            <button class="format-btn excel" onclick="setReportFormat('excel', this)">
+                                                <span class="format-icon excel">Excel</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <button class="btn-download-report" onclick="downloadDashboardReport()">Download Report</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Col 5: My Profile & Quick Actions -->
+                        <div class="grid-col span-1">
+                            <!-- My Profile Card -->
+                            <div class="dashboard-card glass-card profile-widget">
+                                <div class="card-header">
+                                    <h3>My Profile</h3>
+                                </div>
+                                <div class="profile-card-content">
+                                    <div class="profile-avatar-wrapper">
+                                        <div class="profile-avatar" id="dash-profile-avatar">A</div>
+                                    </div>
+                                    <h4 id="dash-profile-name">Admin User</h4>
+                                    <span class="profile-role" id="dash-profile-role">Administrator</span>
+                                    
+                                    <div class="profile-details-list">
+                                        <div class="profile-detail-item">
+                                            <span class="label">Department</span>
+                                            <span class="value" id="dash-profile-dept">Computer Science</span>
+                                        </div>
+                                        <div class="profile-detail-item">
+                                            <span class="label">Employee ID</span>
+                                            <span class="value" id="dash-profile-empid">ADMIN001</span>
+                                        </div>
+                                        <div class="profile-detail-item" style="display: none;">
+                                            <span class="label">Email</span>
+                                            <span class="value" id="dash-profile-email">admin@lms.com</span>
+                                        </div>
+                                        <div class="profile-detail-item">
+                                            <span class="label">Phone</span>
+                                            <span class="value" id="dash-profile-phone">+91 88765 43210</span>
+                                        </div>
+                                    </div>
+                                    <button class="btn-view-profile" onclick="showAdminPage('analytics')">View Profile</button>
+                                </div>
+                            </div>
+
+                            <!-- Quick Actions Card -->
+                            <div class="dashboard-card glass-card quick-actions-widget">
+                                <div class="card-header">
+                                    <h3>Quick Actions</h3>
+                                </div>
+                                <div class="quick-actions-list">
+                                    <a href="#" onclick="triggerQuickAction('apply'); return false;" class="quick-action-item">
+                                        <span class="action-icon">📝</span>
+                                        <span>Apply Leave</span>
+                                        <span class="arrow">&gt;</span>
+                                    </a>
+                                    <a href="#" onclick="triggerQuickAction('leaves'); return false;" class="quick-action-item">
+                                        <span class="action-icon">📋</span>
+                                        <span>My Leaves</span>
+                                        <span class="arrow">&gt;</span>
+                                    </a>
+                                    <a href="#" onclick="triggerQuickAction('calendar'); return false;" class="quick-action-item">
+                                        <span class="action-icon">📅</span>
+                                        <span>Leave Calendar</span>
+                                        <span class="arrow">&gt;</span>
+                                    </a>
+                                    <a href="#" onclick="triggerQuickAction('notifications'); return false;" class="quick-action-item">
+                                        <span class="action-icon">🔔</span>
+                                        <span>Notifications</span>
+                                        <span class="arrow">&gt;</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 3 continuation: Recent Leaves and Smart Leave Card span columns -->
+                    <div class="dashboard-bottom-grid">
+                        <!-- Recent Leaves Table -->
+                        <div class="dashboard-card glass-card recent-leaves-widget span-4">
+                            <div class="card-header">
+                                <h3>Recent Leaves</h3>
+                                <a href="#" class="view-all-link" onclick="showAdminPage('manage-leaves')">View All</a>
+                            </div>
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Student</th>
+                                            <th>Leave Type</th>
+                                            <th>Date</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dash-recent-leaves-body">
+                                        <!-- Loaded dynamically -->
+                                    </tbody>
+                                </table>
+                                <div id="no-dash-recent-leaves" class="empty-state hidden">
+                                    <p>No leave requests found</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Smart Leave Management card -->
+                        <div class="dashboard-card glass-card smart-card span-1">
+                            <div class="smart-card-icon">🛡️</div>
+                            <h3>Smart Leave Management</h3>
+                            <p>Simplify leave management for your organization with ease and efficiency.</p>
+                            <span class="version-tag">Version 1.0.0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manage Leaves Page -->
+                <div id="page-manage-leaves" class="page">
+                    <div class="page-header">
+                        <div>
+                            <h1>Manage Leaves</h1>
+                            <p class="page-subtitle">Review, approve, or reject leave requests</p>
+                        </div>
+                    </div>
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <div class="input-wrapper input-wrapper-sm">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" id="search-student" placeholder="Search by name or ID..." oninput="filterAdminLeaves()">
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <select id="filter-department" onchange="filterAdminLeaves()">
+                                <option value="">All Departments</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Mechanical">Mechanical</option>
+                                <option value="Civil">Civil</option>
+                                <option value="Electrical">Electrical</option>
+                            </select>
+                            <select id="filter-status" onchange="filterAdminLeaves()">
+                                <option value="">All Statuses</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Rejected">Rejected</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Student</th>
+                                    <th>ID</th>
+                                    <th>Department</th>
+                                    <th>From</th>
+                                    <th>To</th>
+                                    <th>Days</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="manage-leaves-body">
+                            </tbody>
+                        </table>
+                        <div id="no-manage-leaves" class="empty-state hidden">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <p>No leave requests found</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Logs Page -->
+                <div id="page-activity-logs" class="page">
+                    <div class="page-header">
+                        <div>
+                            <h1>Activity Logs</h1>
+                            <p class="page-subtitle">Track all leave approvals, rejections, and applications</p>
+                        </div>
+                        <input type="text" id="log-search" placeholder="Search by student name..." class="search-input">
+                    </div>
+                    <div class="activity-filters">
+                        <select id="log-action-filter" class="filter-select">
+                            <option value="">All Actions</option>
+                            <option value="created">Created</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        <select id="log-date-filter" class="filter-select">
+                            <option value="">All Dates</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                        </select>
+                    </div>
+                    <div class="activity-logs-container">
+                        <div id="activity-logs-list" class="activity-logs-list"></div>
+                        <div id="no-activity-logs" class="empty-state hidden">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            <p>No activity logs found</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Page -->
+                <div id="page-analytics" class="page">
+                    <div class="page-header">
+                        <h1>Analytics & Reports</h1>
+                        <p class="page-subtitle">System statistics and leave trends</p>
+                    </div>
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <h3>Leave Status Distribution</h3>
+                            <div id="status-chart" class="chart-container">
+                                <div class="chart-bar-wrapper">
+                                    <div class="chart-bar" style="height: 40%;" title="Pending"></div>
+                                    <label>Pending</label>
+                                </div>
+                                <div class="chart-bar-wrapper">
+                                    <div class="chart-bar" style="height: 70%; background: #10b981;" title="Approved"></div>
+                                    <label>Approved</label>
+                                </div>
+                                <div class="chart-bar-wrapper">
+                                    <div class="chart-bar" style="height: 25%; background: #ef4444;" title="Rejected"></div>
+                                    <label>Rejected</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="analytics-card">
+                            <h3>Monthly Leave Applications</h3>
+                            <div id="monthly-chart" class="chart-container-line">
+                                <canvas id="monthlyCanvas" width="100" height="60"></canvas>
+                            </div>
+                        </div>
+                        <div class="analytics-card">
+                            <h3>Department-wise Leaves</h3>
+                            <div id="dept-chart" class="chart-container">
+                                <div id="dept-items"></div>
+                            </div>
+                        </div>
+                        <div class="analytics-card">
+                            <h3>Top Leave Reasons</h3>
+                            <div id="reasons-list" class="reasons-list"></div>
+                        </div>
+                    </div>
+                    <div class="export-section">
+                        <h3>Export Analytics</h3>
+                        <button class="btn btn-primary" onclick="adminExportReport('analytics', 'pdf')">Download PDF Report</button>
+                        <button class="btn btn-outline" onclick="adminExportReport('analytics', 'excel')">Download Excel Report</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast hidden">
+            <div class="toast-content">
+                <span class="toast-icon"></span>
+                <span class="toast-message"></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/background.js"></script>
+</body>
+</html>

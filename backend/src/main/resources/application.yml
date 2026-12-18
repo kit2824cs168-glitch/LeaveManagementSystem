@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: leave-management
+  datasource:
+    url: jdbc:mysql://localhost:3306/leave_management?useSSL=false&serverTimezone=UTC
+    username: root
+    password: password
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017
+      database: leave_management_system
+
+server:
+  port: 8080
+
+jwt:
+  secret: "YourJwtSecretKeyReplaceThisWithSecureRandomString"
+  expirationMs: 86400000
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: DEBUG
