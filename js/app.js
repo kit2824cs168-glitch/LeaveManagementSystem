@@ -650,8 +650,8 @@ const DB = {
             localStorage.setItem('lms_students', JSON.stringify(defaultStudents));
             localStorage.setItem('lms_admins', JSON.stringify(defaultAdmins));
             localStorage.setItem('lms_leaves', JSON.stringify(defaultLeaves));
-            localStorage.setItem('lms_next_student_id', '3');
-            localStorage.setItem('lms_next_leave_id', '4');
+            localStorage.setItem('lms_next_student_id', String(Math.max(...defaultStudents.map(student => student.id || 0)) + 1));
+            localStorage.setItem('lms_next_leave_id', String(Math.max(...defaultLeaves.map(leave => leave.leaveId || 0)) + 1));
             localStorage.setItem('lms_initialized', 'true');
         } else {
             this.migrateAdminDefaults();
@@ -1495,15 +1495,7 @@ function handleStudentLogin(e) {
     const password = document.getElementById('login-password').value;
     const errorEl = document.getElementById('login-error');
 
-    // Fixed password for all students is Kit123
-    const FIXED_PASSWORD = 'Kit123';
-    if (password !== FIXED_PASSWORD) {
-        errorEl.textContent = 'Invalid register number or password. Please try again.';
-        errorEl.classList.remove('hidden');
-        return;
-    }
-
-    const student = DB.authenticateStudentByRegNo(regNo);
+    const student = DB.authenticateStudentByRegNo(regNo, password);
     if (student) {
         currentUser = student;
         currentRole = 'student';
@@ -1535,6 +1527,12 @@ function handleStudentRegister(e) {
 
     if (DB.emailExists(email)) {
         errorEl.textContent = 'An account with this email already exists.';
+        errorEl.classList.remove('hidden');
+        return;
+    }
+
+    if (DB.getStudents().some(s => s.studentId.toLowerCase() === studentId.toLowerCase())) {
+        errorEl.textContent = 'A student account with this register number already exists.';
         errorEl.classList.remove('hidden');
         return;
     }

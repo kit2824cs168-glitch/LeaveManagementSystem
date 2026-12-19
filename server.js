@@ -4,6 +4,7 @@ const dotenv = require('dotenv');
 const path = require('path');
 const crypto = require('crypto');
 const { MongoClient, ObjectId } = require('mongodb');
+const { MongoMemoryServer } = require('mongodb-memory-server');
 
 dotenv.config();
 
@@ -11,6 +12,10 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname)));
+
+app.get('/favicon.ico', (req, res) => {
+  res.sendFile(path.join(__dirname, 'frontend', 'public', 'favicon.svg'));
+});
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16);
@@ -53,12 +58,32 @@ const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017';
 const DB_NAME = process.env.MONGO_DB || 'leave_management_system';
 
 let db;  // shared db handle
+let activeMongoUri = MONGO_URI;
 
 async function connectMongoDB() {
-  const client = new MongoClient(MONGO_URI);
-  await client.connect();
-  db = client.db(DB_NAME);
-  console.log(`[MongoDB] Connected → ${MONGO_URI}/${DB_NAME}`);
+  let mongoUri = MONGO_URI;
+
+  try {
+    const client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 5000 });
+    await client.connect();
+    db = client.db(DB_NAME);
+  } catch (localError) {
+    const isLocalUri = /^(mongodb(?:\+srv)?:\/\/)?([^/]*@)?(localhost|127\.0\.0\.1)(:\d+)?/i.test(MONGO_URI);
+    if (process.env.MONGO_URI && !isLocalUri) {
+      throw localError;
+    }
+
+    console.warn('[MongoDB] Local MongoDB unavailable; starting an isolated in-memory database');
+    const memoryServer = await MongoMemoryServer.create({ instance: { dbName: DB_NAME } });
+    mongoUri = memoryServer.getUri();
+
+    const client = new MongoClient(mongoUri);
+    await client.connect();
+    db = client.db(DB_NAME);
+  }
+
+  activeMongoUri = mongoUri;
+  console.log(`[MongoDB] Connected → ${mongoUri}/${DB_NAME}`);
   await seedDatabase();
 }
 
@@ -219,7 +244,7 @@ app.get('/api/db/status', async (req, res) => {
     for (const col of collections) {
       info[col.name] = await db.collection(col.name).countDocuments();
     }
-    res.json({ connected: true, database: DB_NAME, uri: MONGO_URI, collections: info });
+    res.json({ connected: true, database: DB_NAME, uri: activeMongoUri, collections: info });
   } catch (e) {
     res.status(500).json({ connected: false, error: e.message });
   }
@@ -243,7 +268,17 @@ app.get('/api/students/:id', async (req, res) => {
 
 app.post('/api/students', async (req, res) => {
   try {
+    const name = String(req.body?.name || '').trim();
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const studentId = String(req.body?.studentId || '').trim();
+    if (!name || !email || !studentId) {
+      return res.status(400).json({ error: 'Name, email, and studentId are required.' });
+    }
+
     const col = db.collection('students');
+    if (await col.findOne({ $or: [{ email }, { studentId }] })) {
+      return res.status(409).json({ error: 'A student with this email or studentId already exists.' });
+    }
     const last = await col.find().sort({ id: -1 }).limit(1).toArray();
     const newId = last.length ? last[0].id + 1 : 1;
     const student = { ...req.body, id: newId, createdAt: new Date().toISOString().split('T')[0] };
@@ -253,7 +288,7 @@ app.post('/api/students', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-app.put('/api/students/:id', async (req, res) => {
+app.put('/api/students/:id', requireAdminSession, async (req, res) => {
   try {
     const { _id, id, ...updates } = req.body;
     const result = await db.collection('students').findOneAndUpdate(
@@ -264,7 +299,7 @@ app.put('/api/students/:id', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-app.delete('/api/students/:id', async (req, res) => {
+app.delete('/api/students/:id', requireAdminSession, async (req, res) => {
   try {
     const result = await db.collection('students').deleteOne({ id: parseInt(req.params.id) });
     if (result.deletedCount === 0) return res.status(404).json({ error: 'Student not found' });
@@ -286,6 +321,17 @@ app.get('/api/leaves', async (req, res) => {
 
 app.post('/api/leaves', async (req, res) => {
   try {
+    const fromDate = String(req.body?.fromDate || '').trim();
+    const toDate = String(req.body?.toDate || '').trim();
+    const reason = String(req.body?.reason || '').trim();
+    const studentId = Number(req.body?.studentId);
+    if (!Number.isInteger(studentId) || !fromDate || !toDate || !reason) {
+      return res.status(400).json({ error: 'studentId, fromDate, toDate, and reason are required.' });
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fromDate) || !/^\d{4}-\d{2}-\d{2}$/.test(toDate) || toDate < fromDate) {
+      return res.status(400).json({ error: 'Invalid leave date range.' });
+    }
+
     const col = db.collection('leaves');
     const last = await col.find().sort({ leaveId: -1 }).limit(1).toArray();
     const newId = last.length ? last[0].leaveId + 1 : 1;
@@ -296,9 +342,12 @@ app.post('/api/leaves', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-app.put('/api/leaves/:leaveId', async (req, res) => {
+app.put('/api/leaves/:leaveId', requireAdminSession, async (req, res) => {
   try {
     const { _id, leaveId, ...updates } = req.body;
+    if (updates.status && !['Pending', 'Mentor Approved', 'HOD Approved', 'Approved', 'Rejected', 'Cancelled'].includes(updates.status)) {
+      return res.status(400).json({ error: 'Invalid leave status.' });
+    }
     const result = await db.collection('leaves').findOneAndUpdate(
       { leaveId: parseInt(req.params.leaveId) }, { $set: updates }, { returnDocument: 'after', projection: { _id: 0 } }
     );
@@ -307,7 +356,7 @@ app.put('/api/leaves/:leaveId', async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-app.delete('/api/leaves/:leaveId', async (req, res) => {
+app.delete('/api/leaves/:leaveId', requireAdminSession, async (req, res) => {
   try {
     const result = await db.collection('leaves').deleteOne({ leaveId: parseInt(req.params.leaveId) });
     if (result.deletedCount === 0) return res.status(404).json({ error: 'Leave not found' });
